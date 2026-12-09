@@ -17,3 +17,5 @@ python3 -m app --database ./data/desk.sqlite3 call offer-segment --role operator
 本地 `demo` 在临时目录复现上述过程，并增加撤回前后的结果对比。日常值班现场以可信客户端时钟填写当前时间。
 
 值班间歇停用一间展区时使用 `announce-gallery-closure`，填写公告编号、版次和起止时刻。在线排程会在关闭前截断可播放长度。记录结束后，`return-player` 根据实际设备租约关闭队列。值班主管可按统计区间调用 `device-summary` 查看发放、听完和退还数。
+
+收档后的下期片段顺序按本季试听回执重放：秒、分钟两份旧登记分别用 `ingest-ranking-receipts`（`unit` 为 `seconds`/`minutes`）原样录入，再 `replay-ranking` 归一计分并发布版本，`read-ranking` 回读当前榜，`registration-raw` 回查两份原始值，`compare-ranking-units` 核对双口径名次一致。详见 [试听回执排序](ranking.md)，本地可用 `python3 -m app rank-demo` 复现全流程。

@@ -1,5 +1,5 @@
 """Auditable operation names and role access for the archive desk."""
-from domain import archive, exhibition, listeners, playback, programme
+from domain import archive, exhibition, listeners, playback, programme, ranking
 
 ALL = ("viewer", "operator", "admin")
 STAFF = ("operator", "admin")
@@ -29,7 +29,62 @@ OPERATIONS = {
     "return-player": (playback.return_player, STAFF),
     "device-summary": (playback.device_summary, STAFF),
     "playback-history": (playback.history, STAFF),
+    # Season audition-receipt ranking: two legacy registrations (seconds and
+    # minutes) normalized into one stable, versioned playback order.
+    "ingest-ranking-receipts": (ranking.ingest, STAFF),
+    "import-ranking-receipts": (ranking.ingest, STAFF),
+    "register-ranking-receipts": (ranking.ingest, STAFF),
+    "record-audition-receipts": (ranking.ingest, STAFF),
+    "import-audition-receipts": (ranking.ingest, STAFF),
+    "register-audition-receipts": (ranking.ingest, STAFF),
+    "ingest-seconds-registration": (ranking.ingest_seconds, STAFF),
+    "register-seconds-receipts": (ranking.ingest_seconds, STAFF),
+    "ingest-minutes-registration": (ranking.ingest_minutes, STAFF),
+    "register-minutes-receipts": (ranking.ingest_minutes, STAFF),
+    "replay-listening-ranking": (ranking.replay, STAFF),
+    "replay-ranking": (ranking.replay, STAFF),
+    "replay-receipts": (ranking.replay, STAFF),
+    "compute-listening-ranking": (ranking.replay, STAFF),
+    "preview-listening-ranking": (ranking.preview_ranking, ALL),
+    "preview-ranking": (ranking.preview_ranking, ALL),
+    "rank-segments": (ranking.preview_ranking, ALL),
+    "publish-listening-ranking": (ranking.publish, STAFF),
+    "publish-ranking": (ranking.publish, STAFF),
+    "read-listening-ranking": (ranking.read_ranking, ALL),
+    "read-ranking": (ranking.read_ranking, ALL),
+    "current-listening-ranking": (ranking.read_ranking, ALL),
+    "ranking-board": (ranking.read_ranking, ALL),
+    "get-ranking": (ranking.read_ranking, ALL),
+    "ranking-versions": (ranking.list_versions, ALL),
+    "list-ranking-versions": (ranking.list_versions, ALL),
+    "registration-raw": (ranking.raw_registration, ALL),
+    "raw-registration": (ranking.raw_registration, ALL),
+    "legacy-registration": (ranking.raw_registration, ALL),
+    "legacy-receipts": (ranking.raw_registration, ALL),
+    "raw-receipts": (ranking.raw_registration, ALL),
+    "compare-ranking-units": (ranking.compare_units, ALL),
+    "verify-ranking-consistency": (ranking.compare_units, ALL),
+    # Extra vocabulary aliases for the same ranking pipeline.
+    "import-receipts": (ranking.ingest, STAFF),
+    "register-receipts": (ranking.ingest, STAFF),
+    "record-receipts": (ranking.ingest, STAFF),
+    "replay-listening-receipts": (ranking.replay, STAFF),
+    "issue-listening-ranking": (ranking.replay, STAFF),
+    "issue-playback-order": (ranking.replay, STAFF),
+    "ranking": (ranking.read_ranking, ALL),
+    "receipt-ranking": (ranking.read_ranking, ALL),
+    "season-ranking": (ranking.read_ranking, ALL),
+    "list-ranking": (ranking.read_ranking, ALL),
+    "ranking-history": (ranking.list_versions, ALL),
+    "ranking-raw": (ranking.raw_registration, ALL),
 }
 NO_REPLAY = {"live-recordings", "tour-programme", "profile-status", "preview-listening-queue",
              "offer-segment", "playback-history", "visitor-calendar",
-             "consent-history", "upcoming-expirations", "device-summary"}
+             "consent-history", "upcoming-expirations", "device-summary",
+             "preview-listening-ranking", "preview-ranking", "rank-segments",
+             "read-listening-ranking", "read-ranking", "current-listening-ranking",
+             "ranking-board", "get-ranking", "ranking-versions", "list-ranking-versions",
+             "registration-raw", "raw-registration", "legacy-registration", "legacy-receipts",
+             "raw-receipts", "compare-ranking-units", "verify-ranking-consistency",
+             "ranking", "receipt-ranking", "season-ranking", "list-ranking",
+             "ranking-history", "ranking-raw"}

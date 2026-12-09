@@ -17,6 +17,7 @@ def parser():
     commands = root.add_subparsers(dest="action", required=True)
     commands.add_parser("seed", help="Install demo records without resetting existing state")
     commands.add_parser("demo", help="Replay the business example in a temporary database")
+    commands.add_parser("rank-demo", help="Replay the season ranking seconds/minutes scenario")
     commands.add_parser("api", help="Serve the authenticated HTTP API")
     commands.add_parser("gateway", help="Forward HTTP traffic to the API container")
     call = commands.add_parser("call", help="Invoke a business command on the local database")
@@ -24,6 +25,12 @@ def parser():
     call.add_argument("--body", default="{}")
     call.add_argument("--role", choices=auth.ROLES, default="viewer")
     call.add_argument("--request-key")
+    rank_import = commands.add_parser("rank-import", help="Stream a JSONL/JSON receipt file into a ranking registration")
+    rank_import.add_argument("--file", required=True)
+    rank_import.add_argument("--batch", required=True)
+    rank_import.add_argument("--unit", choices=("seconds", "minutes"), default="seconds")
+    rank_import.add_argument("--board", default=None)
+    rank_import.add_argument("--append", action="store_true")
     ls = commands.add_parser("commands", help="List operations for a role")
     ls.add_argument("--role", choices=auth.ROLES, default="viewer")
     for name, help_text in (("monitor", "Run a background operation"), ("health", "Check a background process")):
@@ -60,6 +67,15 @@ def main(argv=None):
             outcome = seed(args.database)
         elif args.action == "demo":
             outcome = demo()
+        elif args.action == "rank-demo":
+            from domain import ranking
+            outcome = ranking.demo()
+        elif args.action == "rank-import":
+            from domain import ranking
+            with storage.transaction(args.database) as conn:
+                outcome = ranking.import_file(
+                    conn, board=args.board or ranking.DEFAULT_BOARD, batch=args.batch,
+                    unit=args.unit, path=args.file, append=args.append)
         elif args.action == "health":
             return 0 if services.healthy(args.service) else 1
         elif args.action == "monitor":

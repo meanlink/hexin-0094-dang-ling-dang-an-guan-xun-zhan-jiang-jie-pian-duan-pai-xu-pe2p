@@ -11,6 +11,7 @@ python3 --version
 python3 -m app demo
 python3 -m unittest -q
 python3 -m app seed
+python3 -m app rank-demo
 python3 -m app commands --role operator
 python3 -m app call preview-listening-queue --body '{"tour":"RIVER-ARCHIVE","alias":"listening-desk","now":2000000000}'
 docker compose up -d --build --wait
@@ -27,7 +28,9 @@ docker compose up -d --build --wait
 - `domain/listeners.py` 管字幕、语言、时长和同意期限。
 - `domain/programme.py` 计算可播放队列并说明覆盖缺口。
 - `domain/playback.py` 在现场复核版本并登记播放回执。
+- `domain/ranking.py` 按本季试听回执排下期顺序：秒/分钟双登记归一、稳定完成计分、版本化发布与原始登记回查，见 [试听回执排序](docs/ranking.md)。
 - `runtime/` 处理 HMAC 签名、HTTP、持久化和后台作业。
 - `tests/` 可用 unittest 自发现，也可在已带 pytest 的环境中运行 `pytest -q`。
+- `scripts/bench_ranking.py` 复现 20 万条回执的 2 秒回读 / 512 MiB 内存预算。
 
 在归档帧演示中使用固定钟点和虚构的观众别名。接入前用 [运行说明](docs/operating.md) 中的环境变量换掉默认口令和签名密钥。代码以 MIT 许可发布。
